@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "description": "Portable one-hour ERG workout library. Targets are percentages of FTP.",
+  "events": [
+    {
+      "external_id": "standard-recovery-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Recovery – 60 min",
+      "description": "- Easy warm-up 10m 45% 80-90 rpm\n- Active recovery 40m 50% 85-95 rpm\n- Cool-down 10m 40% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-ga1-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "GA1 Endurance – 60 min",
+      "description": "- Warm-up 10m 50% 80-90 rpm\n- Aerobic endurance 40m 65% 85-95 rpm\n- Cool-down 10m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-fatmax-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "FatMax – 60 min",
+      "description": "- Warm-up 10m 50% 80-90 rpm\n- FatMax steady 40m 70% 85-95 rpm\n- Cool-down 10m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-ga2-tempo-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "GA2 Tempo – 60 min",
+      "description": "- Warm-up 10m 50% 80-90 rpm\n3x\n- Tempo 10m 85% 85-95 rpm\n- Easy 3m 55% 80-90 rpm\nFinish\n- Cool-down 11m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-sweetspot-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Sweet Spot – 60 min",
+      "description": "- Warm-up 10m 50% 80-90 rpm\n3x\n- Sweet spot 10m 90% 85-95 rpm\n- Easy 3m 55% 80-90 rpm\nFinish\n- Cool-down 11m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-threshold-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Threshold 3 × 8 – 60 min",
+      "description": "- Warm-up 12m 50-75% ramp 85-95 rpm\n3x\n- Threshold 8m 100% 85-95 rpm\n- Recovery 4m 55% 80-90 rpm\nFinish\n- Cool-down 12m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-overunders-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Threshold Over-Unders – 60 min",
+      "description": "- Warm-up 12m 50-75% ramp 85-95 rpm\n4x\n- Under 4m 95% 85-95 rpm\n- Over 2m 105% 90-100 rpm\n- Recovery 3m 55% 80-90 rpm\nFinish\n- Cool-down 12m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-vo2max-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "VO2max 5 × 3 – 60 min",
+      "description": "- Warm-up 15m 50-75% ramp 85-95 rpm\n5x\n- VO2max 3m 115% 95-105 rpm\n- Recovery 3m 50% 80-90 rpm\nFinish\n- Cool-down 15m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-anaerobic-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Anaerobic 10 × 30 s – 60 min",
+      "description": "- Warm-up 15m 50-75% ramp 85-95 rpm\n10x\n- Anaerobic 30s 150% 100-115 rpm\n- Recovery 2.5m 50% 80-90 rpm\nFinish\n- Cool-down 15m 45% 80-90 rpm"
+    },
+    {
+      "external_id": "standard-cadence-60",
+      "date": "2000-01-01",
+      "start_time": "00:00",
+      "type": "Ride",
+      "name": "Cadence and Neuromuscular – 60 min",
+      "description": "- Warm-up 10m 50% 80-90 rpm\n8x\n- Fast cadence 1m 100% 105-115 rpm\n- Aerobic reset 4m 65% 85-95 rpm\nFinish\n- Cool-down 10m 45% 80-90 rpm"
+    }
+  ]
+}

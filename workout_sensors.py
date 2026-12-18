@@ -94,6 +94,13 @@ class WorkoutSensorHub:
             "rr_intervals": [],
         }
         self.updated: dict[str, float] = {}
+        self.connections: dict[str, bool] = {
+            "indoor_trainer": False,
+            "power_meter": False,
+            "cadence_sensor": False,
+            "speed_sensor": False,
+            "heart_rate_sensor": False,
+        }
         self.tasks: list[asyncio.Task] = []
         self.stop_event = asyncio.Event()
 
@@ -103,6 +110,7 @@ class WorkoutSensorHub:
 
     def update_trainer(self, data: Any) -> None:
         now = time.monotonic()
+        self.connections["indoor_trainer"] = True
         self.latest.update(
             trainer_power=float(data.instant_power or 0),
             trainer_cadence=float(data.instant_cadence or 0),
@@ -139,18 +147,19 @@ class WorkoutSensorHub:
             "speed": speed,
             "distance": distance,
             "heart_rate": self.latest["heart_rate"] if hr_fresh else None,
+            "connections": dict(self.connections),
         }
 
     def start(self, *, power_meter: str | None, cadence_sensor: str | None, speed_sensor: str | None, heart_rate_sensor: str | None) -> None:
         specifications = (
-            ("power meter", power_meter, self._run_power_meter),
-            ("cadence sensor", cadence_sensor, self._run_cadence_sensor),
-            ("speed sensor", speed_sensor, self._run_speed_sensor),
-            ("heart-rate sensor", heart_rate_sensor, self._run_heart_rate_sensor),
+            ("power_meter", "power meter", power_meter, self._run_power_meter),
+            ("cadence_sensor", "cadence sensor", cadence_sensor, self._run_cadence_sensor),
+            ("speed_sensor", "speed sensor", speed_sensor, self._run_speed_sensor),
+            ("heart_rate_sensor", "heart-rate sensor", heart_rate_sensor, self._run_heart_rate_sensor),
         )
-        for label, address, runner in specifications:
+        for role, label, address, runner in specifications:
             if address:
-                self.tasks.append(asyncio.create_task(self._reconnecting(label, address, runner), name=f"sensor-{label}"))
+                self.tasks.append(asyncio.create_task(self._reconnecting(role, label, address, runner), name=f"sensor-{label}"))
 
     async def stop(self) -> None:
         self.stop_event.set()
@@ -159,11 +168,12 @@ class WorkoutSensorHub:
         if self.tasks:
             await asyncio.gather(*self.tasks, return_exceptions=True)
 
-    async def _reconnecting(self, label: str, address: str, runner: Callable[[BleakClient], Any]) -> None:
+    async def _reconnecting(self, role: str, label: str, address: str, runner: Callable[[BleakClient], Any]) -> None:
         while not self.stop_event.is_set():
             try:
                 async with BleakClient(address) as client:
                     await runner(client)
+                    self.connections[role] = True
                     print(f"{label.capitalize()} connected.")
                     await self.stop_event.wait()
             except asyncio.CancelledError:
@@ -174,6 +184,8 @@ class WorkoutSensorHub:
                     await asyncio.wait_for(self.stop_event.wait(), timeout=5.0)
                 except asyncio.TimeoutError:
                     pass
+            finally:
+                self.connections[role] = False
 
     async def _run_power_meter(self, client: BleakClient) -> None:
         service = CyclingPowerService(client)

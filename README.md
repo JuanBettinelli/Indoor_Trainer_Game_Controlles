@@ -1,4 +1,44 @@
-This repo is a small collection of scripts for playing emulated games with an indoor trainer and a Zwift Play Controller, in particular Mario Kart Wii.
+This repository contains a standalone, cross-platform browser app for controlling an indoor trainer and playing games such as Mario Kart with cycling sensors and Zwift controllers. It does not depend on Coach Leo and it never loads Coach Leo plans or athlete data.
+
+## Standalone browser app
+
+The app provides two screens:
+
+- **Indoor trainer:** saved devices, Bluetooth preflight, device setup, ten standard one-hour ERG workouts, workout preview, FTP input, controller mapping and sensor-to-key profiles.
+- **Workout display:** large current/target values, section countdown, session timer, rolling ten-minute graph, zone-coloured target power, live power, cadence and heart rate, full-screen mode, and safe finish/save.
+
+The bundled workouts are Recovery, GA1 Endurance, FatMax, GA2 Tempo, Sweet Spot, Threshold, Threshold Over-Unders, VO2max, Anaerobic and Cadence/Neuromuscular. Every workout lasts exactly 60 minutes and scales from the FTP entered in the interface.
+
+### Windows
+
+Install Python 3.11 or newer from python.org and enable the Python launcher. In PowerShell, from this folder, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup_windows.ps1
+```
+
+Then double-click `Start_Indoor_Trainer.bat`.
+
+### macOS and Linux
+
+From this folder run:
+
+```sh
+chmod +x setup_unix.sh start_indoor_trainer.sh
+./setup_unix.sh
+./start_indoor_trainer.sh
+```
+
+The app opens at `http://127.0.0.1:8766`. It is bound to the local computer only.
+
+Bluetooth device identifiers differ between computers and operating systems. Use **Scan for new devices** on every new computer instead of copying `devices.json`.
+
+To enable the Mario Kart button, copy `game_launcher_config.example.json` to `game_launcher_config.json` and enter the local Dolphin executable and ROM paths. The local configuration is ignored by Git.
+
+## Legacy command-line scripts
+
+The original command-line tools remain available below.
 	•	It is set up for a Mac computer, a Wahoo Kickr Core (https://eu.wahoofitness.com/devices/indoor-cycling/bike-trainers/kickr-core-2-buy), and a Zwift Play Controller (https://eu.zwift.com/de/products/zwift-play?variant=44565285994747), but it should also work on PC and Linux (some adaptations for terminal color output may be required) and with other smart trainers or dumb trainers with speed/cadence sensors.
 
 ⸻

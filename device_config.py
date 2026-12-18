@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from project_paths import DEVICE_CONFIG_PATH
 
-DEFAULT_CONFIG_PATH = Path(__file__).with_name("devices.json")
+
+DEFAULT_CONFIG_PATH = DEVICE_CONFIG_PATH
 SCHEMA_VERSION = 1
 
 SINGLE_DEVICE_ROLES = (

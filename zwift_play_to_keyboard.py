@@ -53,7 +53,7 @@ FIELD_ANALOG_LR = 8  # signed varint (zigzag)
 ON = 0
 OFF = 1
 
-# Loaded from controller_mapping.json, with built-in defaults before setup is run.
+# Loaded from the active unified game-control profile.
 KEY_MAPPING_LEFT, KEY_MAPPING_RIGHT, KEY_MAPPING_CLICK = load_controller_mappings()
 
 

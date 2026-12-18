@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Indoor Trainer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div><span class="eyebrow">INDOOR TRAINER</span><h1>Workout control</h1></div>
+    <div class="header-actions"><button id="open-mario">Mario Kart</button><button id="quit" class="danger">Quit app</button></div>
+  </header>
+  <nav><button data-page="setup" class="active">Indoor trainer</button><button data-page="live">Workout display</button></nav>
+  <main>
+    <section id="setup" class="page active">
+      <div class="two-column">
+        <article class="panel">
+          <div class="panel-title"><h2>Saved devices</h2><button id="bluetooth">Turn Bluetooth on</button></div>
+          <div id="devices"></div>
+          <div class="preflight"><span>Power <b id="pre-power">—</b></span><span>Cadence <b id="pre-cadence">—</b></span><span>Heart rate <b id="pre-hr">—</b></span></div>
+          <button id="scan">Scan for new devices</button><div id="scan-results"></div>
+        </article>
+        <article class="panel">
+          <h2>Workout</h2>
+          <label>Program<select id="program"></select></label>
+          <label>FTP <input id="ftp" type="number" min="50" max="600" value="250"> W</label>
+          <div class="actions"><button id="start" class="primary">Start workout</button><button id="stop" class="danger" disabled>Finish and save</button></div>
+          <p id="session-state" class="muted">Ready</p>
+          <div id="preview" class="preview"><canvas id="preview-chart"></canvas><div id="preview-features"></div></div>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-title"><div><h2>Game control profile</h2><p class="muted">Controller buttons and sensor rules are saved together.</p></div><div class="actions"><select id="profile"></select><button id="new-profile">New profile</button><button id="save-profile">Save and activate</button></div></div>
+        <div id="mapping" class="mapping"></div>
+        <div class="rules"><label>Power<textarea id="rules-power" rows="6"></textarea></label><label>Cadence<textarea id="rules-cadence" rows="6"></textarea></label><label>Heart rate<textarea id="rules-heart" rows="6"></textarea></label></div>
+        <p class="muted">One rule per line: condition: key + key. Example: cadence &gt; 100: a + up</p>
+      </article>
+    </section>
+
+    <section id="live" class="page">
+      <div class="live-toolbar"><div><span class="eyebrow">LIVE WORKOUT</span><h2 id="live-title">Workout display</h2><p id="live-state" class="muted">No workout running</p></div><div class="actions"><button data-page="setup">Trainer settings</button><button id="fullscreen">Full screen</button><button id="live-stop" class="danger" disabled>Finish and save</button></div></div>
+      <div class="metrics">
+        <div class="metric time"><div><small>Next section</small><strong id="countdown">—</strong></div><div><small>Session time</small><strong id="elapsed">0:00</strong></div></div>
+        <div id="power-card" class="metric"><div><small>Power</small><strong id="power">—</strong></div><div><small>Target</small><strong id="power-target">—</strong></div></div>
+        <div id="cadence-card" class="metric"><div><small>Cadence</small><strong id="cadence">—</strong></div><div><small>Target</small><strong id="cadence-target">—</strong></div></div>
+        <div id="hr-card" class="metric"><div><small>Heart rate</small><strong id="hr">—</strong></div><div><small>Target</small><strong id="hr-target">—</strong></div></div>
+        <div class="metric"><div><small>Current step</small><strong id="step-name">—</strong></div><div><small>Next</small><strong id="next-step">—</strong></div></div>
+      </div>
+      <article class="panel chart-panel"><div class="legend"><span class="target">Target power</span><span class="actual">Power</span><span class="heart">Heart rate</span><span class="cad">Cadence</span></div><canvas id="live-chart"></canvas></article>
+    </section>
+  </main>
+  <div id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

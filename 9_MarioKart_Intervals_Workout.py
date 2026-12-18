@@ -8,6 +8,7 @@ import asyncio
 import datetime as dt
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -19,7 +20,9 @@ from pycycling.fitness_machine_service import FitnessMachineService
 from activity_recording import WorkoutRecorder, require_fit_export
 from bluetooth_connection import BluetoothDeviceUnavailable, resolve_ble_device
 from device_config import DEFAULT_CONFIG_PATH, configured_address, configured_addresses, configured_devices, load_device_config
+from project_paths import RECORDINGS_DIR
 from erg_power_adjustment import ErgPowerAdjustment
+from game_control_profiles import active_evaluator
 from erg_workout_runner import WorkoutTimeline, format_seconds, interval_countdown_cues, workout_preview
 from intervals_workout import (
     Workout,
@@ -52,6 +55,7 @@ BOOST_CADENCE_THRESHOLD = 100.0
 
 keyboard = Controller()
 current_keys_pressed: set[object] = set()
+control_profile = active_evaluator()
 overlay = OverlayClient(
     OverlayConfig(
         enabled=ENABLE_CADENCE_OVERLAY,
@@ -65,14 +69,10 @@ overlay = OverlayClient(
 )
 
 
-def apply_game_key_mapping(cadence: float) -> None:
+def apply_game_key_mapping(values: dict[str, object]) -> None:
     keys_needed: set[object] = set()
-    if cadence > BOOST_CADENCE_THRESHOLD:
-        keys_needed.update(("a", Key.up))
-    elif cadence > UPPER_CADENCE_THRESHOLD:
-        keys_needed.add("a")
-    elif cadence < LOWER_CADENCE_THRESHOLD:
-        keys_needed.add("b")
+    for key_name in control_profile.keys(values):
+        keys_needed.add(key_name if len(key_name) == 1 else getattr(Key, key_name))
 
     global current_keys_pressed
     for key in current_keys_pressed - keys_needed:
@@ -177,6 +177,9 @@ async def run_trainer(
     trainer_name: str | None = None,
     connection_attempts: int = 3,
     scan_timeout: float = 6.0,
+    stop_event: threading.Event | None = None,
+    status_callback=None,
+    keyboard_finish: bool = True,
 ) -> tuple[Path, bool]:
     last_log = 0.0
     fit_path: Path | None = None
@@ -212,6 +215,7 @@ async def run_trainer(
             wheel_circumference_m=wheel_circumference_m,
             raw_callback=recorder.raw_event,
         )
+        sensor_hub.connections["indoor_trainer"] = True
         haptic_hub = ZwiftHapticHub()
         haptic_tasks: set[asyncio.Task] = set()
 
@@ -275,42 +279,48 @@ async def run_trainer(
         last_step = -1
         previous_remaining: float | None = None
         erg_active = False
+        workout_completed = False
         start_time = time.monotonic()
         next_sample = 0.0
-        finish_listener.start()
-        print("Press physical Q at any time to finish early and save the workout (F12 also works).")
+        if keyboard_finish:
+            finish_listener.start()
+            print("Press physical Q at any time to finish early and save the workout (F12 also works).")
         try:
             while True:
                 elapsed = time.monotonic() - start_time
                 state = timeline.state_at(elapsed)
-                current_base_target["watts"] = state.target_watts
-                if state.finished:
-                    print("\nWorkout complete.")
+                if finish_requested or (stop_event is not None and stop_event.is_set()):
+                    finish_requested = True
+                    print("Session finished by the user.")
                     break
-                if finish_requested:
-                    print("Workout ended early by the user.")
-                    break
-                if state.step_index != last_step:
+                if state.finished and not workout_completed:
+                    workout_completed = True
+                    current_base_target["watts"] = None
+                    print("\nWorkout complete. Session remains active until Finish and save is pressed.")
+                    schedule_haptic(haptic_hub.sustained(duration_seconds=1.5))
+                elif not workout_completed:
+                    current_base_target["watts"] = state.target_watts
+                if not workout_completed and state.step_index != last_step:
                     print(f"\nStep {state.step_index + 1}/{len(timeline.workout.steps)}: {state.step.name}")
                     if last_step >= 0:
                         schedule_haptic(haptic_hub.sustained(duration_seconds=1.0))
                     last_step = state.step_index
                     previous_remaining = float(state.step.duration_seconds) + 1e-9
 
-                if previous_remaining is not None and state.step_index + 1 < len(timeline.workout.steps):
+                if not workout_completed and previous_remaining is not None and state.step_index + 1 < len(timeline.workout.steps):
                     for pulse_count in interval_countdown_cues(previous_remaining, state.remaining_in_step):
                         schedule_haptic(haptic_hub.pulse(count=pulse_count))
-                previous_remaining = state.remaining_in_step
+                previous_remaining = state.remaining_in_step if not workout_completed else None
 
-                if state.target_watts is None:
+                if workout_completed or state.target_watts is None:
                     if erg_active:
                         await trainer.reset()
                         erg_active = False
                         last_target = None
-                        print("ERG disabled for freeride step.")
+                        print("ERG disabled.")
                 else:
                     adjusted_target = power_adjustment.target(state.target_watts)
-                if state.target_watts is not None and adjusted_target != last_target:
+                if not workout_completed and state.target_watts is not None and adjusted_target != last_target:
                     if not erg_active:
                         await trainer.request_control()
                         await trainer.start_or_resume()
@@ -327,18 +337,34 @@ async def run_trainer(
                     "trainer": "Trainer",
                 }.get(str(snapshot.get("cadence_source")), "Trainer")
                 overlay.send(cadence, cadence_source)
-                apply_game_key_mapping(cadence)
+                apply_game_key_mapping(snapshot)
                 if elapsed >= next_sample:
                     recorder.sample(
                         elapsed,
-                        state.step_index,
-                        state.step.name,
-                        power_adjustment.target(state.target_watts) if state.target_watts is not None else None,
+                        len(timeline.workout.steps) if workout_completed else state.step_index,
+                        "Workout complete" if workout_completed else state.step.name,
+                        power_adjustment.target(state.target_watts) if not workout_completed and state.target_watts is not None else None,
                         snapshot,
                     )
                     next_sample += 1.0
+                if status_callback is not None:
+                    next_step = timeline.workout.steps[state.step_index + 1] if not workout_completed and state.step_index + 1 < len(timeline.workout.steps) else None
+                    status_callback({
+                        "elapsed_seconds": elapsed,
+                        "remaining_seconds": max(0.0, timeline.duration_seconds - elapsed),
+                        "step_index": state.step_index,
+                        "step_count": len(timeline.workout.steps),
+                        "step_name": "Workout complete" if workout_completed else state.step.name,
+                        "step_remaining_seconds": 0 if workout_completed else state.remaining_in_step,
+                        "next_step_name": next_step.name if next_step else None,
+                        "target_power": power_adjustment.target(state.target_watts) if not workout_completed and state.target_watts is not None else None,
+                        "target_cadence_min": None if workout_completed else state.step.cadence_min,
+                        "target_cadence_max": None if workout_completed else state.step.cadence_max,
+                        "workout_completed": workout_completed,
+                        **snapshot,
+                    })
                 if now - last_log >= 1.0:
-                    target = "FREE" if state.target_watts is None else f"{power_adjustment.target(state.target_watts):3d} W"
+                    target = "COMPLETE" if workout_completed else "FREE" if state.target_watts is None else f"{power_adjustment.target(state.target_watts):3d} W"
                     cadence_target = ""
                     if state.step.cadence_min is not None:
                         cadence_target = f" | cadence target {state.step.cadence_min}"
@@ -352,8 +378,9 @@ async def run_trainer(
                     last_log = now
                 await asyncio.sleep(0.25)
         finally:
-            finish_listener.stop()
-            finish_listener.join(timeout=1.0)
+            if keyboard_finish:
+                finish_listener.stop()
+                finish_listener.join(timeout=1.0)
             try:
                 await trainer.disable_indoor_bike_data_notify()
             except Exception:
@@ -376,6 +403,7 @@ async def run_trainer(
             if haptic_tasks:
                 await asyncio.gather(*haptic_tasks, return_exceptions=True)
             await sensor_hub.stop()
+            sensor_hub.connections["indoor_trainer"] = False
             overlay.close()
     # Keep the raw file open until the trainer BLE context has completely
     # disconnected; CoreBluetooth may dispatch one last queued notification.
@@ -383,7 +411,7 @@ async def run_trainer(
         fit_path = recorder.finish()
     if fit_path is None:
         raise WorkoutError(f"No samples recorded. Raw log: {recorder.raw_path}")
-    return fit_path, finish_requested
+    return fit_path, finish_requested and not workout_completed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -398,7 +426,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--trainer-name", help="Optional BLE name used to rediscover an overridden trainer")
     parser.add_argument("--connection-attempts", type=positive_int, default=3, help="Trainer scan attempts (default: 3)")
     parser.add_argument("--scan-timeout", type=float, default=6.0, help="Seconds per trainer scan (default: 6)")
-    parser.add_argument("--recordings-dir", type=Path, default=Path(__file__).with_name("recordings"))
+    parser.add_argument("--recordings-dir", type=Path, default=RECORDINGS_DIR)
     parser.add_argument("--wheel-circumference-mm", type=positive_int, default=2105)
     parser.add_argument("--no-upload", action="store_true", help="Save locally without uploading to Intervals.icu")
     parser.add_argument("--simulate", action="store_true", help="Run without Bluetooth hardware")

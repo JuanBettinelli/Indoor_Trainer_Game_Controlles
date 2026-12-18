@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from project_paths import CONTROLLER_CONFIG_PATH
 
-DEFAULT_CONFIG_PATH = Path(__file__).with_name("controller_mapping.json")
+
+DEFAULT_CONFIG_PATH = CONTROLLER_CONFIG_PATH
 SCHEMA_VERSION = 1
 
 PLAY_BUTTONS = ("Y", "Z", "A", "B", "Side", "On/Off", "right_paddle", "left_paddle")
@@ -104,9 +106,14 @@ def load_controller_config(path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     return normalized
 
 
-def mappings(path: Path = DEFAULT_CONFIG_PATH) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
-    config = load_controller_config(path)
-    values = config["mappings"]
+def mappings(path: Path | None = None) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    if path is None:
+        from game_control_profiles import load_profiles
+        profiles = load_profiles()
+        active = profiles["profiles"][profiles["active_profile"]]
+        values = active["controller_mappings"]
+    else:
+        values = load_controller_config(path)["mappings"]
     return (
         dict(values["zwift_play_left"]),
         dict(values["zwift_play_right"]),
@@ -114,5 +121,10 @@ def mappings(path: Path = DEFAULT_CONFIG_PATH) -> tuple[dict[str, str], dict[str
     )
 
 
-def vibration_enabled(path: Path = DEFAULT_CONFIG_PATH) -> bool:
+def vibration_enabled(path: Path | None = None) -> bool:
+    if path is None:
+        from game_control_profiles import load_profiles
+        profiles = load_profiles()
+        active = profiles["profiles"][profiles["active_profile"]]
+        return bool(active.get("vibration_enabled", True))
     return bool(load_controller_config(path)["settings"]["vibration_enabled"])
