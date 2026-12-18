@@ -34,7 +34,7 @@ The app opens at `http://127.0.0.1:8766`. It is bound to the local computer only
 
 Bluetooth device identifiers differ between computers and operating systems. Use **Scan for new devices** on every new computer instead of copying `devices.json`.
 
-To enable the Mario Kart button, copy `game_launcher_config.example.json` to `game_launcher_config.json` and enter the local Dolphin executable and ROM paths. The local configuration is ignored by Git.
+To enable the Mario Kart button, copy `game_launcher_config.example.json` to `game_launcher_config.json`. Keep the ROM at the relative path shown in the example, inside the local `ROMs/` folder. Both the local configuration and `ROMs/` are ignored by Git. On macOS, the default opens `/Applications/Dolphin.app`; on Windows set `executable` to the local `Dolphin.exe` path if Dolphin is not available on `PATH`.
 
 ## Legacy command-line scripts
 
