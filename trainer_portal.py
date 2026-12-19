@@ -342,7 +342,13 @@ class TrainerPortal:
         spec=importlib.util.spec_from_file_location("coach_trainer_setup_save",setup_path); module=importlib.util.module_from_spec(spec); assert spec and spec.loader; sys.modules[spec.name]=module; spec.loader.exec_module(module)
         config=self.load_devices(); address=str(payload.get("address") or ""); roles=set(payload.get("roles") or [])
         source=self.last_scan.get(address) or payload
-        device=module.ScannedDevice(str(source.get("name") or "Unknown device"),address,tuple(source.get("service_uuids") or ()),source.get("rssi"))
+        device=module.ScannedDevice(
+            str(source.get("name") or "Unknown device"),
+            address,
+            tuple(source.get("service_uuids") or ()),
+            source.get("rssi"),
+            source.get("zwift_device_id"),
+        )
         module.assign_device(config,device,roles); config["updated_at"]=__import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(); module.atomic_write(DEFAULT_CONFIG_PATH,config)
 
     def remove_device(self, address: str) -> None:

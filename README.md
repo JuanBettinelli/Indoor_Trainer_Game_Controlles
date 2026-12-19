@@ -13,6 +13,8 @@ The app supports Zwift Ride handlebar controllers in addition to Zwift Play and 
 
 Ride firmware can advertise either the original Zwift custom service or the newer `FC82` service. Both are detected. Ride messages use the unencrypted `RideOn` handshake and the `0x23` inverse button bitmap. Every digital button is available in the game-control profile. During an ERG workout, either shift-up paddle raises the target by 5 W and either shift-down paddle lowers it by 5 W; outside ERG control those buttons use their configured keyboard mappings. Haptic feedback uses the existing Zwift controller pulse implementation.
 
+Use **Copy Zwift Play mapping to Zwift Ride** on the Indoor trainer page to translate the current profile's Play buttons to their Ride equivalents. Review the resulting Ride fields, then select **Save and activate** to persist the complete profile.
+
 Very new Ride firmware may hide its proprietary service until it has been unlocked or updated by Zwift. If the device is visible during scanning but cannot connect, first update and wake it in the official Zwift Companion app, then fully close Zwift before retrying so it no longer owns the Bluetooth connection.
 
 The bundled workouts are Recovery, GA1 Endurance, FatMax, GA2 Tempo, Sweet Spot, Threshold, Threshold Over-Unders, VO2max, Anaerobic and Cadence/Neuromuscular. Every workout lasts exactly 60 minutes and scales from the FTP entered in the interface.
