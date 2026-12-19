@@ -35,20 +35,15 @@ from intervals_workout import (
     uploaded_activity_id,
     workout_from_event,
 )
-from overlay_udp import OverlayClient, OverlayConfig
 from runtime_devices import LEGACY_CADENCE_SENSOR_ADDRESS, LEGACY_INDOOR_TRAINER_ADDRESS
 from workout_finish_control import is_finish_key
 from workout_sensors import WorkoutSensorHub
-from zwift_play_to_keyboard import ZwiftHapticHub, run_zwift_play_mapper_forever
+from zwift_controllers import ZwiftHapticHub, run_zwift_play_mapper_forever
 
 
 DEVICE_ADDRESS = LEGACY_INDOOR_TRAINER_ADDRESS
 ENABLE_ZWIFT_PLAY_CONTROLLERS = True
 CADENCE_SENSOR_ADDRESS = LEGACY_CADENCE_SENSOR_ADDRESS
-ENABLE_CADENCE_OVERLAY = False
-OVERLAY_AUTOSTART = True
-OVERLAY_PORT = 49555
-
 UPPER_CADENCE_THRESHOLD = 65.0
 LOWER_CADENCE_THRESHOLD = 30.0
 BOOST_CADENCE_THRESHOLD = 100.0
@@ -56,19 +51,6 @@ BOOST_CADENCE_THRESHOLD = 100.0
 keyboard = Controller()
 current_keys_pressed: set[object] = set()
 control_profile = active_evaluator()
-overlay = OverlayClient(
-    OverlayConfig(
-        enabled=ENABLE_CADENCE_OVERLAY,
-        autostart=OVERLAY_AUTOSTART,
-        port=OVERLAY_PORT,
-        x=10,
-        y=10,
-        font=18,
-        alpha=0.85,
-    )
-)
-
-
 def apply_game_key_mapping(values: dict[str, object]) -> None:
     keys_needed: set[object] = set()
     for key_name in control_profile.keys(values):
@@ -228,7 +210,6 @@ async def run_trainer(
             task = asyncio.create_task(coroutine)
             haptic_tasks.add(task)
             task.add_done_callback(haptic_finished)
-        overlay.start()
         await trainer.enable_control_point_indicate()
         await trainer.request_control()
 
@@ -336,7 +317,6 @@ async def run_trainer(
                     "cadence_sensor": "Cadence sensor",
                     "trainer": "Trainer",
                 }.get(str(snapshot.get("cadence_source")), "Trainer")
-                overlay.send(cadence, cadence_source)
                 apply_game_key_mapping(snapshot)
                 if elapsed >= next_sample:
                     recorder.sample(
@@ -404,7 +384,6 @@ async def run_trainer(
                 await asyncio.gather(*haptic_tasks, return_exceptions=True)
             await sensor_hub.stop()
             sensor_hub.connections["indoor_trainer"] = False
-            overlay.close()
     # Keep the raw file open until the trainer BLE context has completely
     # disconnected; CoreBluetooth may dispatch one last queued notification.
     if recorder.samples:

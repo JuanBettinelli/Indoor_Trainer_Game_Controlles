@@ -41,7 +41,7 @@ class BluetoothConnectionTests(unittest.IsolatedAsyncioTestCase):
         async def discover(**_kwargs):
             return []
 
-        with self.assertRaisesRegex(BluetoothDeviceUnavailable, "0_Setup_Devices.py"):
+        with self.assertRaisesRegex(BluetoothDeviceUnavailable, "scan for it again"):
             await resolve_ble_device("OLD-ID", "KICKR CORE", attempts=1, scan_timeout=0.1, discover=discover)
 
 

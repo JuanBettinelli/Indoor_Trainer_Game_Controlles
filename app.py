@@ -14,7 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from trainer_portal import TrainerPortal
+from app_backend import TrainerPortal
 
 
 ROOT = Path(__file__).resolve().parent

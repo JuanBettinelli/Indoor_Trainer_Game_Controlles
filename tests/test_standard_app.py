@@ -3,15 +3,15 @@ import unittest
 from pathlib import Path
 
 from intervals_workout import workout_from_event
-from trainer_portal import TrainerPortal
+from app_backend import TrainerPortal
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class StandardWorkoutTests(unittest.TestCase):
     def test_library_has_ten_one_hour_workouts(self):
-        payload = json.loads((ROOT / "standard_workouts.json").read_text(encoding="utf-8"))
+        payload = json.loads((ROOT / "workouts" / "standard_workouts.json").read_text(encoding="utf-8"))
         self.assertEqual(len(payload["events"]), 10)
         for event in payload["events"]:
             normalized = dict(event)

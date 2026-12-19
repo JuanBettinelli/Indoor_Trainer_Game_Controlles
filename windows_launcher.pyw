@@ -25,7 +25,7 @@ def main() -> int:
         sys.stderr = log
         print(f"\n[{datetime.now().isoformat(timespec='seconds')}] Starting Indoor Trainer")
         try:
-            from trainer_app import main as run_app
+            from app import main as run_app
 
             return int(run_app())
         except BaseException as exc:

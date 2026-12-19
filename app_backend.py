@@ -84,7 +84,7 @@ class TrainerPortal:
         from intervals_workout import WorkoutError, workout_from_event
         result = []
         index: dict[str, dict[str, Any]] = {}
-        path = self.root / "standard_workouts.json"
+        path = self.root / "workouts" / "standard_workouts.json"
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -223,7 +223,7 @@ class TrainerPortal:
         with self._session_lock:
             if self._process is not None and self._process.poll() is None:
                 raise RuntimeError("An indoor workout is already running")
-            command = [sys.executable, str(self.module / "trainer_worker.py"), "--plan", str(descriptor["path"]), "--date", descriptor["date"] or "today", "--event-id", descriptor["event_id"], "--workout-name", descriptor["workout"].name, "--ftp", str(ftp)]
+            command = [sys.executable, str(self.module / "workout_worker.py"), "--plan", str(descriptor["path"]), "--date", descriptor["date"] or "today", "--event-id", descriptor["event_id"], "--workout-name", descriptor["workout"].name, "--ftp", str(ftp)]
             self._session = {"state": "starting", "mode": "workout", "program_id": program_id, "name": descriptor["workout"].name, "ftp": ftp, "status": {}, "samples": [], "profile": self._profile(descriptor, ftp), "result": None, "started_at": time.time()}
             self._controller_connections = {"zwift_play": set(), "zwift_click": set(), "zwift_ride": set()}
             self._process = subprocess.Popen(command, cwd=self.module, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -235,7 +235,7 @@ class TrainerPortal:
         with self._session_lock:
             if self._process is not None and self._process.poll() is None:
                 raise RuntimeError("A Bluetooth check or workout is already running")
-            command = [sys.executable, str(self.module / "trainer_monitor_worker.py")]
+            command = [sys.executable, str(self.module / "device_monitor.py")]
             self._session = {"state": "starting", "mode": "monitor", "name": "Bluetooth device check", "status": {}, "samples": [], "profile": [], "result": None, "started_at": time.time()}
             self._controller_connections = {"zwift_play": set(), "zwift_click": set(), "zwift_ride": set()}
             self._process = subprocess.Popen(command, cwd=self.module, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -322,7 +322,7 @@ class TrainerPortal:
             process.terminate()
 
     def scan(self, seconds: float = 6.0) -> list[dict[str, Any]]:
-        setup_path = self.module / "0_Setup_Devices.py"
+        setup_path = self.module / "device_setup.py"
         spec = importlib.util.spec_from_file_location("coach_trainer_setup", setup_path)
         module = importlib.util.module_from_spec(spec)
         assert spec and spec.loader
@@ -338,7 +338,7 @@ class TrainerPortal:
 
     def save_device(self, payload: dict[str, Any]) -> None:
         from device_config import DEFAULT_CONFIG_PATH
-        setup_path=self.module / "0_Setup_Devices.py"
+        setup_path=self.module / "device_setup.py"
         spec=importlib.util.spec_from_file_location("coach_trainer_setup_save",setup_path); module=importlib.util.module_from_spec(spec); assert spec and spec.loader; sys.modules[spec.name]=module; spec.loader.exec_module(module)
         config=self.load_devices(); address=str(payload.get("address") or ""); roles=set(payload.get("roles") or [])
         source=self.last_scan.get(address) or payload
@@ -353,7 +353,7 @@ class TrainerPortal:
 
     def remove_device(self, address: str) -> None:
         from device_config import DEFAULT_CONFIG_PATH
-        setup_path=self.module / "0_Setup_Devices.py"; spec=importlib.util.spec_from_file_location("coach_trainer_setup_remove",setup_path); module=importlib.util.module_from_spec(spec); assert spec and spec.loader; sys.modules[spec.name]=module; spec.loader.exec_module(module)
+        setup_path=self.module / "device_setup.py"; spec=importlib.util.spec_from_file_location("coach_trainer_setup_remove",setup_path); module=importlib.util.module_from_spec(spec); assert spec and spec.loader; sys.modules[spec.name]=module; spec.loader.exec_module(module)
         config=self.load_devices(); module.remove_address(config,address); module.atomic_write(DEFAULT_CONFIG_PATH,config)
 
     def save_control_profiles(self, payload: dict[str, Any]) -> None:

@@ -23,7 +23,7 @@ def emit(kind: str, **payload) -> None:
 
 
 def load_runtime_module():
-    path = Path(__file__).with_name("9_MarioKart_Intervals_Workout.py")
+    path = Path(__file__).with_name("workout_runtime.py")
     spec = importlib.util.spec_from_file_location("coach_normal_workout_runtime", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Could not load workout runtime: {path}")

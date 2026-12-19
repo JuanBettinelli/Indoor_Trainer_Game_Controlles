@@ -1,6 +1,6 @@
 import unittest
 
-from zwift_play_to_keyboard import decode_ride_buttons, parse_ride_button_map
+from zwift_controllers import decode_ride_buttons, parse_ride_button_map
 
 
 class ZwiftRideProtocolTests(unittest.TestCase):

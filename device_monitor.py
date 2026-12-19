@@ -16,7 +16,7 @@ from bluetooth_connection import resolve_ble_device
 from device_config import configured_address, configured_addresses, configured_devices, load_device_config
 from project_paths import DEVICE_CONFIG_PATH
 from workout_sensors import WorkoutSensorHub
-from zwift_play_to_keyboard import ZwiftHapticHub, run_zwift_play_mapper_forever
+from zwift_controllers import ZwiftHapticHub, run_zwift_play_mapper_forever
 
 
 def emit(kind: str, **payload) -> None:

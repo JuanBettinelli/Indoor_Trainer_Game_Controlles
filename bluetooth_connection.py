@@ -65,5 +65,5 @@ async def resolve_ble_device(
     raise BluetoothDeviceUnavailable(
         f"Trainer {label} was not found after {attempts} scans. "
         "Wake the trainer by pedalling, keep it close to the Mac, and disconnect it from Wahoo, Zwift, "
-        "Garmin, or other Bluetooth apps. If it was replaced or renamed, run 0_Setup_Devices.py again."
+        "Garmin, or other Bluetooth apps. If it was replaced or renamed, scan for it again in the app."
     )

@@ -1,11 +1,8 @@
-"""Zwift Play controller -> keyboard mapper (reusable module).
-
-This is a refactor of 1_MarioKart_ZwiftPlay_to_Keyboard.py so other scripts can
-import and run it as a background task.
+"""Shared Zwift Play, Click, and Ride controller runtime.
 
 Typical usage from another async script:
 
-    from zwift_play_to_keyboard import run_zwift_play_mapper_forever
+    from zwift_controllers import run_zwift_play_mapper_forever
 
     task = asyncio.create_task(run_zwift_play_mapper_forever())
 
@@ -21,7 +18,7 @@ from typing import Dict, Tuple, List, Optional, Set, Any, Callable
 from bleak import BleakClient, BleakScanner
 from pynput.keyboard import Controller, Key
 
-from controller_config import mappings as load_controller_mappings, normalize_key_name, ride_mapping, vibration_enabled
+from game_control_profiles import load_profiles
 from runtime_devices import addresses_for
 
 # Zwift UUIDs extracted from swiftcontrol (BikeControl)
@@ -55,8 +52,16 @@ ON = 0
 OFF = 1
 
 # Loaded from the active unified game-control profile.
-KEY_MAPPING_LEFT, KEY_MAPPING_RIGHT, KEY_MAPPING_CLICK = load_controller_mappings()
-KEY_MAPPING_RIDE = ride_mapping()
+def _active_profile() -> dict[str, Any]:
+    config = load_profiles()
+    return config["profiles"][config["active_profile"]]
+
+
+_PROFILE = _active_profile()
+KEY_MAPPING_LEFT = dict(_PROFILE["controller_mappings"]["zwift_play_left"])
+KEY_MAPPING_RIGHT = dict(_PROFILE["controller_mappings"]["zwift_play_right"])
+KEY_MAPPING_CLICK = dict(_PROFILE["controller_mappings"]["zwift_click"])
+KEY_MAPPING_RIDE = dict(_PROFILE["controller_mappings"]["zwift_ride"])
 
 RIDE_BUTTON_MASKS = {
     0x00001: "Left",
@@ -88,7 +93,7 @@ class ZwiftHapticHub:
     """Send haptic feedback to every connected Zwift Play controller."""
 
     def __init__(self, enabled: Optional[bool] = None):
-        self.enabled = vibration_enabled() if enabled is None else enabled
+        self.enabled = bool(_active_profile().get("vibration_enabled", True)) if enabled is None else enabled
         self._clients: dict[str, BleakClient] = {}
         self._write_lock = asyncio.Lock()
 
@@ -261,7 +266,9 @@ def decode_buttons(fields: Dict[int, int], *, side_override: Optional[str] = Non
 
 def get_key_object(key_name: str):
     """Convert string key name to pynput Key object."""
-    normalized = normalize_key_name(key_name)
+    normalized = {"escape": "esc", "return": "enter", "spacebar": "space"}.get(
+        key_name.strip().lower(), key_name.strip().lower()
+    )
     if hasattr(Key, normalized):
         return getattr(Key, normalized)
     return normalized

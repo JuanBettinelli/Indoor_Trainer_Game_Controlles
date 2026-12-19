@@ -8,6 +8,7 @@ venv/
 .env.*
 devices.json
 controller_mapping.json
+game_control_profiles.json
 recordings/
 game_launcher_config.json
 ROMs/

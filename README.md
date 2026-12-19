@@ -1,261 +1,198 @@
-This repository contains a standalone, cross-platform browser app for controlling an indoor trainer and playing games such as Mario Kart with cycling sensors and Zwift controllers. It does not depend on Coach Leo and it never loads Coach Leo plans or athlete data.
+# Indoor Trainer
 
-## Standalone browser app
+A local, cross-platform browser app for structured ERG workouts and game control with cycling sensors. It runs on Windows, macOS, and Linux and does not require Coach Leo, a cloud account, or a paid service.
 
-The app provides two screens:
+## Features
 
-- **Indoor trainer:** saved devices, Bluetooth preflight, device setup, ten standard one-hour ERG workouts, workout preview, FTP input, controller mapping and sensor-to-key profiles.
-- **Workout display:** large current/target values, section countdown, session timer, rolling ten-minute graph, zone-coloured target power, live power, cadence and heart rate, full-screen mode, and safe finish/save.
+- Ten included 60-minute workouts: Recovery, GA1, FatMax, GA2, Sweet Spot, Threshold, Over-Unders, VO2max, Anaerobic, and Cadence.
+- Live target and measured power, cadence, heart rate, section timer, workout timer, and rolling chart.
+- Smart-trainer ERG control and FIT plus raw JSONL recording.
+- Power-meter, cadence-sensor, speed-sensor, and heart-rate-sensor support.
+- Zwift Play, Zwift Click, and Zwift Ride handlebar support.
+- Game-control profiles combining controller buttons with power, cadence, and heart-rate rules.
+- Optional Dolphin/Mario Kart launcher.
 
-### Zwift Ride handlebars
+## Requirements
 
-The app supports Zwift Ride handlebar controllers in addition to Zwift Play and Zwift Click. Scan while both Ride sides are awake and add only the controller suggested as **Zwift Ride handlebars**. The left controller relays the buttons from both sides, so a second Ride connection is neither required nor desired.
+- Python 3.11, 3.12, or 3.13.
+- A Bluetooth-capable computer.
+- A browser.
+- For controlled workouts: a Bluetooth FTMS-compatible smart trainer.
 
-Ride firmware can advertise either the original Zwift custom service or the newer `FC82` service. Both are detected. Ride messages use the unencrypted `RideOn` handshake and the `0x23` inverse button bitmap. Every digital button is available in the game-control profile. During an ERG workout, either shift-up paddle raises the target by 5 W and either shift-down paddle lowers it by 5 W; outside ERG control those buttons use their configured keyboard mappings. Haptic feedback uses the existing Zwift controller pulse implementation.
+Close Zwift, Garmin Express, vendor apps, and other software using the same Bluetooth devices before starting a workout.
 
-Use **Copy Zwift Play mapping to Zwift Ride** on the Indoor trainer page to translate the current profile's Play buttons to their Ride equivalents. Review the resulting Ride fields, then select **Save and activate** to persist the complete profile.
+## Windows installation
 
-Very new Ride firmware may hide its proprietary service until it has been unlocked or updated by Zwift. If the device is visible during scanning but cannot connect, first update and wake it in the official Zwift Companion app, then fully close Zwift before retrying so it no longer owns the Bluetooth connection.
+### 1. Install Python
 
-The bundled workouts are Recovery, GA1 Endurance, FatMax, GA2 Tempo, Sweet Spot, Threshold, Threshold Over-Unders, VO2max, Anaerobic and Cadence/Neuromuscular. Every workout lasts exactly 60 minutes and scales from the FTP entered in the interface.
+Download Python from [python.org](https://www.python.org/downloads/windows/). During installation enable **Add Python to PATH** and **Install launcher for all users**.
 
-### Windows
+### 2. Download the app
 
-Install Python 3.11 or newer from python.org and enable the Python launcher. In PowerShell, from this folder, run:
+Either clone the repository:
+
+```powershell
+git clone https://github.com/JuanBettinelli/Indoor_Trainer_Game_Controlles.git
+cd Indoor_Trainer_Game_Controlles
+```
+
+Or download **Code → Download ZIP** from GitHub and extract the ZIP.
+
+### 3. Install dependencies
+
+Open PowerShell in the extracted folder and run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\setup_windows.ps1
 ```
 
-The setup creates an **Indoor Trainer** shortcut on the Windows desktop. Double-click it to start the app without opening a terminal window. The browser opens automatically. Use **Exit** inside the app to stop its background process cleanly.
+The setup creates a virtual environment and an **Indoor Trainer** desktop shortcut.
 
-For an existing installation, create or repair only the shortcut by double-clicking `Create_Desktop_Shortcut.bat`, or run:
+### 4. Start the app
 
-```powershell
-.\Create_Desktop_Shortcut.ps1
-```
+Double-click the **Indoor Trainer** desktop shortcut. It starts without a terminal window and opens the browser automatically.
 
-`Start_Indoor_Trainer.bat` remains available for troubleshooting because it shows diagnostic output in a terminal. The no-terminal launcher writes startup failures to `indoor_trainer_launcher.log` and displays the log location in a Windows message box.
+If the shortcut is missing, double-click `Create_Desktop_Shortcut.bat`. For troubleshooting, use `Start_Indoor_Trainer.bat`; it keeps a terminal window open and shows errors. The quiet launcher writes failures to `indoor_trainer_launcher.log`.
 
-### macOS and Linux
+## macOS installation
 
-From this folder run:
+### 1. Install Python
+
+Install a native Python 3.11–3.13. On Apple Silicon, the Homebrew version is suitable:
 
 ```sh
+brew install python@3.13
+```
+
+### 2. Download and set up
+
+```sh
+git clone https://github.com/JuanBettinelli/Indoor_Trainer_Game_Controlles.git
+cd Indoor_Trainer_Game_Controlles
+chmod +x setup_unix.sh start_indoor_trainer.sh
+./setup_unix.sh
+```
+
+### 3. Start
+
+```sh
+./start_indoor_trainer.sh
+```
+
+macOS may ask for Bluetooth and Accessibility permission. Bluetooth is needed for sensors; Accessibility is needed when controller or sensor rules send keyboard inputs to a game.
+
+## Linux installation
+
+Install Python, venv support, and Bluetooth/BlueZ. For Debian or Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install python3 python3-venv python3-dev bluez
+git clone https://github.com/JuanBettinelli/Indoor_Trainer_Game_Controlles.git
+cd Indoor_Trainer_Game_Controlles
 chmod +x setup_unix.sh start_indoor_trainer.sh
 ./setup_unix.sh
 ./start_indoor_trainer.sh
 ```
 
-The app opens at `http://127.0.0.1:8766`. It is bound to the local computer only.
+## First use
 
-Bluetooth device identifiers differ between computers and operating systems. Use **Scan for new devices** on every new computer instead of copying `devices.json`.
+1. Wake the trainer and sensors.
+2. Open **Indoor trainer**.
+3. Select **Scan for new devices**.
+4. Add each device under the suggested category.
+5. Select a workout and check the FTP value.
+6. Select **Turn Bluetooth on** to verify live power, cadence, and heart rate.
+7. Select **Start workout**.
+8. At the end, select **Finish and save**. Use **Exit** to stop the app itself.
 
-To enable the Mario Kart button, copy `game_launcher_config.example.json` to `game_launcher_config.json`. Keep the ROM at the relative path shown in the example, inside the local `ROMs/` folder. Both the local configuration and `ROMs/` are ignored by Git. On macOS, the default opens `/Applications/Dolphin.app`; on Windows set `executable` to the local `Dolphin.exe` path if Dolphin is not available on `PATH`.
+Device identifiers are computer-specific. Scan again after moving the installation to another computer instead of copying `devices.json`.
 
-## Legacy command-line scripts
+## Controllers and game profiles
 
-The original command-line tools remain available below.
-	•	It is set up for a Mac computer, a Wahoo Kickr Core (https://eu.wahoofitness.com/devices/indoor-cycling/bike-trainers/kickr-core-2-buy), and a Zwift Play Controller (https://eu.zwift.com/de/products/zwift-play?variant=44565285994747), but it should also work on PC and Linux (some adaptations for terminal color output may be required) and with other smart trainers or dumb trainers with speed/cadence sensors.
+Controller mappings and sensor rules are stored together as game-control profiles. Edit the fields in the browser and select **Save and activate**.
 
-⸻
+For Zwift Ride, wake both handlebar sides and save only the controller suggested as **Zwift Ride handlebars**. The left controller relays both sides. **Copy Zwift Play mapping to Zwift Ride** converts the active Play layout to the corresponding Ride fields; save the profile afterwards.
 
-Small manual to get it running
-	•	Install a retro game emulator (e.g. Dolphin, https://dolphin-emu.org). Others are also available, and PC games can also be used.
-	•	Download the game/ROM (e.g. Mario Kart Wii, https://apunkagames.click/cdromance/).
-	•	Run the game in the emulator.
-	•	In the emulator, edit the controller button layout. Use the screenshot in the repo to match the button layout used in the scripts, optimized for Mario Kart. Use the “Classic Controller” extension controller configuration.
+During ERG workouts, Zwift Click Plus/Minus and Zwift Ride shift paddles adjust the current target in 5 W steps. Controller vibration provides interval countdown and transition feedback.
 
-⸻
+## Mario Kart and Dolphin
 
-Python setup
-	•	Install Python: download and install it from
-https://www.python.org/downloads/
-(important: check “Add to PATH” during installation)
-	•	Open a terminal on Mac or Linux. On Windows, type “cmd” into the Windows search bar.
-	•	In the terminal, type
-python --version
-and press Enter.
-If an error appears, ask ChatGPT.
-	•	In the terminal, type
-pip install bleak pynput pycycling
-and press Enter.
+This feature is optional. Install [Dolphin](https://dolphin-emu.org/) and keep your legally obtained ROM locally in `ROMs/`.
 
-⸻
+1. Copy `examples/game_launcher_config.example.json` to `game_launcher_config.json`.
+2. Adjust `rom_path`.
+3. On Windows, set `executable` to the full path of `Dolphin.exe`.
+4. Configure Dolphin's emulated Classic Controller. The optional reference image is `assets/dolphin-classic-controller-layout.png` when present locally.
+5. Use the **Mario Kart** button in the browser.
 
-Bluetooth device setup
-	•	Run `0_Setup_Devices.py` to scan for and assign devices once.
-	•	The setup supports an indoor trainer, power meter, cadence sensor, heart-rate sensor, Zwift Play controllers, and Zwift Click controllers.
-	•	First select every device you want to add or update from one common list. Then assign one or multiple types to each selected device.
-	•	Detected service UUIDs and device names provide type suggestions, but you always make the final assignment.
-	•	Selections are stored in the local `devices.json`. This file is intentionally excluded from Git because Bluetooth addresses are computer-specific.
-	•	Run the setup again at any time to add or update devices. Unselected saved devices remain unchanged. Select a saved device and enter `-` at the type prompt to remove it from every role.
-	•	Script 9 scans for the trainer before connecting. It first matches the saved Bluetooth address and then falls back to the saved device name if macOS has assigned a different UUID. It retries three times and reports likely causes instead of terminating with a traceback. Wake the trainer by pedalling and disconnect it from Wahoo, Zwift, Garmin, or other Bluetooth apps before starting.
+ROMs and the local launcher configuration are excluded from Git.
+
+## Updating
+
+For a Git installation:
 
 ```sh
-python 0_Setup_Devices.py
+git pull
 ```
 
-Show the saved configuration without scanning:
+Run the platform setup script again only when `requirements.txt` changes or the environment is missing.
+
+When updating an older version that still tracked `game_control_profiles.json`, first copy that file somewhere safe. If `git pull` reports a modify/delete conflict, keep your local copy, complete the pull, and place the file back in the repository root. The current version ignores it as local user data.
+
+## Local files
+
+These are intentionally not committed:
+
+- `devices.json` — computer-specific Bluetooth devices
+- `game_control_profiles.json` — user mappings and sensor rules
+- `game_launcher_config.json` — local emulator and ROM paths
+- `ROMs/` — local game files
+- `recordings/` — FIT and raw workout recordings
+- `.venv/` — local Python environment
+
+Defaults and templates are under `examples/`. Included workouts are under `workouts/`.
+
+## Repository structure
+
+```text
+web/                       Browser interface
+workouts/                  Included structured workouts
+tests/                     Automated tests
+examples/                  Configuration examples
+assets/                    Optional images and reference media
+app.py                     Local web server entry point
+app_backend.py             Browser API and session management
+workout_worker.py          Browser workout process
+workout_runtime.py         Trainer, sensors, controllers, and ERG runtime
+device_monitor.py          Bluetooth preflight process
+device_setup.py            Bluetooth scanning and classification
+```
+
+## Development and tests
+
+After setup:
 
 ```sh
-python 0_Setup_Devices.py --show
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
 ```
 
-All runnable scripts now read their relevant devices from `devices.json`. This includes the indoor trainer, cadence sensor, saved Zwift Play controllers, and Zwift Click. Power meter, speed sensor, and heart-rate sensor can also be assigned for integrations that consume those data streams. Command-line options such as `--trainer` can still override a saved device where supported.
+On Windows:
 
-Configure controller buttons separately:
-
-```sh
-python 0_Setup_Controllers.py
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
 ```
 
-This creates the local `controller_mapping.json`. You can configure the left and right Zwift Play mappings and the Zwift Click Plus/Minus mappings. Enter `-` for a button to disable it. All integrated controller scripts load this file automatically. To inspect the current mapping without changing it, run `python 0_Setup_Controllers.py --show`.
+The GitHub workflow runs the test suite on Windows, macOS, and Linux.
 
-During ERG workouts (scripts 2–6 and 9), Zwift Click has a dedicated power function: `Plus` raises the smart-trainer target by 5 W and `Minus` lowers it by 5 W. This adjustment is applied as an offset to the current interval target, so it remains active when the workout moves to the next step. Outside an ERG workout, the normal keyboard mapping from `controller_mapping.json` is used.
+## Troubleshooting
 
-When vibration feedback is enabled, a successful Zwift Click power adjustment produces one short pulse on both connected Play controllers. Before a new Intervals.icu workout step, the countdown is one pulse at 5 seconds, two pulses at 2 seconds, and three pulses at 1 second. The new step starts with an approximately one-second sustained vibration. There is no power-adjustment pulse when ERG is disabled or a safety limit prevents the target from changing. Enable or disable vibration with `python 0_Setup_Controllers.py`. To test the motors directly, close other apps using the controllers and run `python 0_Test_ZwiftPlay_Vibration.py`.
-
-⸻
-
-Optional: Garmin Cadence Sensor 2 (external cadence)
-	•	If you have a separate cadence sensor (e.g. Garmin Cadence Sensor 2), you can use it as the cadence input instead of the trainer’s cadence.
-	•	Run `python 0_Setup_Devices.py`, select the sensor, and assign it as `Cadence sensor`.
-	•	The workout scripts use the saved address automatically when `USE_EXTERNAL_CADENCE_SENSOR = True`.
-	•	Run the script normally. If the cadence sensor can’t connect, it will fall back to trainer cadence.
-
-⸻
-
-Trainer setup
-	•	Run `python 0_Setup_Devices.py`, select your smart trainer, and assign it as `Indoor trainer`.
-	•	The trainer scripts use the saved address automatically; no source-code edit is needed.
-	•	Open a new terminal (Windows: cmd) and again type python  (with a trailing space), then drag 2_MarioKart_ERG_mode_Constat_Power.py into the terminal and press Enter.
-	•	Enter the watts you want to ride. If nothing is entered, the default is 160 W.
-	•	Click on the Mario Kart window. Pedaling should now control the throttle.
-Key mapping:
-	•	cadence > 100.0 RPM → 'A' + 'Up'
-	•	cadence > 65.0 RPM and ≤ 100.0 RPM → 'A'
-	•	cadence > 30.0 RPM and ≤ 60.0 RPM → ''
-	•	cadence < 30.0 RPM → 'B'
-This can be changed in the script.
-	•	Scripts 3 to 7 provide different variable power profiles, but work very similarly to script 2.
-	•	If you want to ONLY read/display cadence (no ERG / no power control), run 8_Read_Cadence_Only.py.
-
-⸻
-
-Intervals.icu workouts in ERG mode (script 9)
-	•	`9_MarioKart_Intervals_Workout.py` loads a planned cycling workout from Intervals.icu and runs its power prescription on the trainer.
-	•	It uses the same Intervals.icu API key stored by the AI Coach tool in macOS Keychain. No API key is stored in this repository.
-	•	Supported steps: timed fixed watts, timed FTP percentages, power ranges, linear ramps, cadence targets, repetitions, and `freeride`.
-	•	Heart-rate-only, pace-only, zone-only, and distance-based steps are rejected because they cannot be converted safely into an ERG target.
-	•	`freeride` resets trainer control for that step and restores ERG control at the next power-controlled step. This is suitable for a 20-minute FTP test.
-	•	During the workout, script 9 records the indoor trainer, power meter, cadence sensor, speed sensor, and heart-rate monitor configured in `devices.json`.
-	•	The finished ride is saved as a standard FIT activity in `recordings/YYYY-MM-DD/`. A matching `.raw.jsonl` sidecar preserves the complete Bluetooth measurements, including fields that FIT or Intervals.icu cannot represent.
-	•	Cadence priority is power-meter pedals first, then a separate cadence sensor, and finally the smart trainer. The live terminal output shows the source actually selected from fresh data. FIT power also prefers the power meter; speed sensors and the trainer provide the corresponding fallbacks. Heart rate comes from the configured heart-rate monitor.
-	•	After the ride, the script asks before uploading the FIT activity to Intervals.icu. It requires a returned activity ID, verifies that activity through the API, and saves a matching `.upload.json` receipt beside the FIT file. The planned workout is normally paired by its time and date.
-	•	Press physical `Q` during a workout to finish it early (`F12` remains available as a fallback). Synthetic keys emitted by Zwift Play/Click mappings are ignored by the finish listener, so a controller button mapped to `q` cannot terminate the workout. The trainer is released safely, all collected data is written to FIT and raw JSONL files, and the normal upload prompt is shown.
-
-Preview and start today's cycling workout:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py --date today --ftp 280
-```
-
-Start without confirmation and upload automatically when the workout finishes:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py --date today --ftp 280 --yes
-```
-
-Record locally without uploading:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py --date today --ftp 280 --no-upload
-```
-
-The speed-sensor distance uses a 2105 mm wheel circumference by default. Override it when needed:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py --wheel-circumference-mm 2130
-```
-
-Run a hardware-free, accelerated simulation first:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py \
-  --date today --ftp 280 --simulate --simulation-speed 120
-```
-
-Read an AI Coach plan file without contacting Intervals.icu:
-
-```sh
-python 9_MarioKart_Intervals_Workout.py \
-  --date 2026-08-06 --ftp 280 \
-  --local-plan /Users/juanbettinelli/Documents/AI_Coach/intervals_icu_tool/example_week.json \
-  --simulate
-```
-
-The complete workout is resolved into watts and shown before any Bluetooth connection is opened. By default, targets above 600 W are rejected. Change the safety ceiling explicitly with `--max-watts` only after reviewing the preview.
-
-⸻
-
-Steering with Zwift Play Controllers
-	•	Power on the controllers.
-	•	If you run any of scripts 2–7, the Zwift Play mapping is integrated by default (ENABLE_ZWIFT_PLAY_CONTROLLERS = True), so you normally do NOT need to run a second script.
-	•	Optional (controllers only): Open a new terminal (Windows: cmd) and type python  (with a trailing space), then drag 1_MarioKart_ZwiftPlay_to_Keyboard.py into the terminal and press Enter.
-	•	The script will find the controllers automatically. Click on the game (Mario Kart) window. The controllers should now control the game.
-	•	Phone alternative: A mobile phone mounted on the handlebars can also be used. Use Remote Gamepad (https://remotegamepad.com) or a similar app and configure tilt as steering input (and buttons).
-
-⸻
-
-Optional: On-screen cadence overlay (always on top)
-	•	Scripts 2–7 can show a small always-on-top cadence overlay in the top-left corner.
-	•	In the script you run, set:
-		•	ENABLE_CADENCE_OVERLAY = True
-		•	OVERLAY_AUTOSTART = True
-	•	Tip: If your game is in exclusive fullscreen, the overlay may not appear. Borderless/windowed fullscreen works best.
-	•	Press Escape while the overlay window is focused to close it.
-
-⸻
-
-Default button layout (editable with `0_Setup_Controllers.py`)
-KEY_MAPPING_LEFT = {
-    "Y": "up",                   # Up button -> Up arrow
-    "Z": "left",                 # Left button -> Left arrow
-    "A": "right",                # Right button -> Right arrow
-    "B": "down",                 # Down button -> Down arrow
-    "Side": "q",                 # Shift/Side button -> Q key
-    "On/Off": "escape",          # On/Off button -> Escape key
-    "right_paddle": "left",      # Right paddle -> Left key
-    "left_paddle": "left",       # Left paddle -> Left key
-}
-
-KEY_MAPPING_RIGHT = {
-    "Y": "x",                   # Y button -> X key
-    "Z": "y",                   # Z button -> Y key
-    "A": "a",                   # A button -> A key
-    "B": "b",                   # B button -> B key
-    "Side": "e",                # Shift/Side button -> E key
-    "On/Off": "enter",          # On/Off button -> Enter key
-    "right_paddle": "right",    # Right paddle -> Right key
-    "left_paddle": "right",     # Left paddle -> Right key
-}
-and 
-    if cadence > Boost_CADENCE_THRESHOLD:
-        # Above 90 RPM: press both 'a' and Up arrow
-        keys_needed.add("a")
-        keys_needed.add(Key.up)
-    elif cadence > Upper_CADENCE_THRESHOLD:
-        keys_needed.add("a")
-    elif cadence < Lower_CADENCE_THRESHOLD:
-        keys_needed.add("b")
-    else:
-        pass  # No keys needed
-
-
-To play
-	•	The emulator with the game must be running.
-	•	Run ONE script: 2_MarioKart_ERG_mode_Constat_Power.py (or scripts 3–7).
-	•	By default it will also connect Zwift Play controllers (ENABLE_ZWIFT_PLAY_CONTROLLERS = True) and show the cadence overlay (ENABLE_CADENCE_OVERLAY = True).
-	•	Click on the game window to give it focus.
+- **Trainer not found:** Wake it by pedalling and close every other Bluetooth app.
+- **Wrong or changed device ID:** Delete the saved device in the browser and scan again.
+- **Windows shortcut does nothing:** Run `Start_Indoor_Trainer.bat` and inspect the displayed error or `indoor_trainer_launcher.log`.
+- **Port 8766 is already in use:** Close the previous Indoor Trainer process or use the app's **Exit** button.
+- **No game key input on macOS:** Grant Accessibility permission to the Python executable or terminal used to start the app.
+- **Zwift Ride is visible but cannot connect:** Update and wake it in Zwift Companion, then fully close Zwift before retrying.

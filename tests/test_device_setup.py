@@ -9,7 +9,7 @@ from unittest.mock import patch
 from device_config import configured_address, configured_addresses, empty_config, load_device_config
 
 
-SPEC = importlib.util.spec_from_file_location("setup_devices", Path(__file__).with_name("0_Setup_Devices.py"))
+SPEC = importlib.util.spec_from_file_location("setup_devices", Path(__file__).resolve().parents[1] / "device_setup.py")
 setup_devices = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 sys.modules[SPEC.name] = setup_devices
