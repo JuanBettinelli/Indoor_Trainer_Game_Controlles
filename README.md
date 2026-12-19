@@ -28,7 +28,15 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\setup_windows.ps1
 ```
 
-Then double-click `Start_Indoor_Trainer.bat`.
+The setup creates an **Indoor Trainer** shortcut on the Windows desktop. Double-click it to start the app without opening a terminal window. The browser opens automatically. Use **Exit** inside the app to stop its background process cleanly.
+
+For an existing installation, create or repair only the shortcut by double-clicking `Create_Desktop_Shortcut.bat`, or run:
+
+```powershell
+.\Create_Desktop_Shortcut.ps1
+```
+
+`Start_Indoor_Trainer.bat` remains available for troubleshooting because it shows diagnostic output in a terminal. The no-terminal launcher writes startup failures to `indoor_trainer_launcher.log` and displays the log location in a Windows message box.
 
 ### macOS and Linux
 

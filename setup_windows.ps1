@@ -9,4 +9,5 @@ if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
 py -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Write-Host "Setup complete. Start the app with Start_Indoor_Trainer.bat"
+& .\Create_Desktop_Shortcut.ps1
+Write-Host "Setup complete. Start the app with the Indoor Trainer desktop shortcut."
