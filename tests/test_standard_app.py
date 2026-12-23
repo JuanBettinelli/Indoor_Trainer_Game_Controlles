@@ -1,3 +1,4 @@
+import io
 import json
 import unittest
 from pathlib import Path
@@ -26,6 +27,24 @@ class StandardWorkoutTests(unittest.TestCase):
         preview = portal.workout_preview("standard-threshold-60", 280)
         self.assertEqual(preview["duration_seconds"], 3600)
         self.assertEqual(preview["maximum_target_power"], 280)
+
+    def test_controller_event_is_forwarded_to_session_status(self):
+        class FakeProcess:
+            stdout = io.StringIO(
+                'CONTROLLER_JSON {"side":"left","button":"Y"}\n'
+                'COACH_JSON {"kind":"status","power":123}\n'
+            )
+
+            @staticmethod
+            def wait():
+                return 0
+
+        portal = TrainerPortal(ROOT)
+        portal._read_worker(FakeProcess())
+        self.assertEqual(
+            {"id": 1, "controller": "zwift_play_left", "button": "Y"},
+            portal._session["status"]["controller_event"],
+        )
 
 
 if __name__ == "__main__":
