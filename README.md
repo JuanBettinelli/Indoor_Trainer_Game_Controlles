@@ -113,7 +113,7 @@ Device identifiers are computer-specific. Scan again after moving the installati
 
 Controller mappings and sensor rules are stored together as game-control profiles. Edit the fields in the browser and select **Save and activate**.
 
-For Zwift Ride, wake both handlebar sides and save only the controller suggested as **Zwift Ride handlebars**. The left controller relays both sides. **Copy Zwift Play mapping to Zwift Ride** converts the active Play layout to the corresponding Ride fields; save the profile afterwards.
+For Zwift Ride, wake both handlebar sides and save only the controller suggested as **Zwift Ride handlebars**. The left controller relays both sides. The mapping includes all 16 digital controls plus positive and negative directions for both orange analog paddles. Analog controls engage at an absolute value of 50 and release below 30 to prevent key chatter. **Copy Zwift Play mapping to Zwift Ride** converts the active Play layout to all corresponding Ride fields; save the profile afterwards. The decoder follows the documented [Zwift Ride protocol](https://www.makinolo.com/blog/2024/07/26/zwift-ride-protocol/).
 
 During ERG workouts, Zwift Click Plus/Minus and Zwift Ride shift paddles adjust the current target in 5 W steps. Controller vibration provides interval countdown and transition feedback.
 

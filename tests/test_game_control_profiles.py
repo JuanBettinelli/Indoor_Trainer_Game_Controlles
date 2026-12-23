@@ -16,6 +16,7 @@ class GameControlProfileTests(unittest.TestCase):
         self.assertEqual("up", profile["controller_mappings"]["zwift_play_left"]["Y"])
         self.assertEqual("right", profile["controller_mappings"]["zwift_click"]["Plus"])
         self.assertEqual("up", profile["controller_mappings"]["zwift_ride"]["Up"])
+        self.assertEqual("left", profile["controller_mappings"]["zwift_ride"]["AnalogLeftNegative"])
         self.assertEqual({"b"}, evaluator.keys({"cadence": 29}))
         self.assertEqual(set(), evaluator.keys({"cadence": 30}))
         self.assertEqual({"a"}, evaluator.keys({"cadence": 66}))
